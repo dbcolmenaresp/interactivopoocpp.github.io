@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🎮 POO Lab Interactivo | Aprende desde CERO hasta INTERMEDIO con simulaciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at 20% 10%, #0a0f1e, #020408);
+            color: #eef2ff;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #a5f3fc, #c084fc, #f472b6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .level-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .level-btn {
+            background: #1e293b;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #cbd5e6;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .level-btn.active {
+            background: linear-gradient(95deg, #3b82f6, #8b5cf6);
+            color: white;
+            box-shadow: 0 0 12px #3b82f6;
+        }
+
+        /* panel dual principal */
+        .workspace {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            margin: 1.5rem 0;
+        }
+
+        .code-panel {
+            flex: 1.5;
+            background: #0b1120;
+            border-radius: 1.8rem;
+            border: 1px solid #2d3a66;
+            overflow: hidden;
+            box-shadow: 0 25px 35px -12px black;
+        }
+
+        .code-header {
+            background: #111827;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2d3a66;
+            font-family: monospace;
+        }
+
+        textarea {
+            width: 100%;
+            background: #03070f;
+            color: #e2e8f0;
+            border: none;
+            padding: 1.2rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+            min-height: 380px;
+        }
+
+        .btn-run {
+            background: linear-gradient(95deg, #10b981, #3b82f6);
+            border: none;
+            width: calc(100% - 2rem);
+            margin: 1rem;
+            padding: 0.8rem;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .output-panel {
+            flex: 1;
+            background: #0b1120;
+            border-radius: 1.8rem;
+            border: 1px solid #2d3a66;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .console-out {
+            background: #020617;
+            padding: 1.2rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            flex: 1;
+            min-height: 380px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border-radius: 1.2rem;
+        }
+
+        .explicacion-level {
+            background: #0f172a80;
+            backdrop-filter: blur(8px);
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 5px solid #3b82f6;
+        }
+
+        .card-ejercicio {
+            background: #1e293b;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin: 0.8rem 0;
+        }
+
+        .quiz-option {
+            background: #2d3a5e;
+            padding: 0.4rem 1rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 0.85rem;
+        }
+
+        .feedback {
+            padding: 0.4rem;
+            border-radius: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .correct {
+            background: #065f46;
+            color: #d1fae5;
+        }
+
+        .wrong {
+            background: #991b1b;
+            color: #fee2e2;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #5b6e8c;
+        }
+        button {
+            cursor: pointer;
+        }
+        .tag {
+            background: #2563eb30;
+            border-radius: 20px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>🧪 POO · Laboratorio de niveles</h1>
+        <p>Desde fundamentos (clases, objetos) hasta herencia, polimorfismo y abstracción | Simulación interactiva de código C++</p>
+        <div class="level-buttons" id="levelSelector">
+            <button data-level="basico1" class="level-btn active">📘 NIVEL 1: Clase y Objeto</button>
+            <button data-level="basico2" class="level-btn">🔒 NIVEL 2: Encapsulamiento (getters/setters)</button>
+            <button data-level="intermedio1" class="level-btn">🌿 NIVEL 3: Herencia simple</button>
+            <button data-level="intermedio2" class="level-btn">🌀 NIVEL 4: Polimorfismo con virtual</button>
+            <button data-level="avanzado1" class="level-btn">🎭 NIVEL 5: Abstracción + Clase abstracta</button>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <div class="code-panel">
+            <div class="code-header">
+                <span>✏️ Editor C++ (simulación didáctica)</span>
+                <button id="resetLevelBtn" style="background:#334155; padding:0.2rem 0.8rem;">⟳ Reiniciar nivel</button>
+            </div>
+            <textarea id="codeEditor" rows="14"></textarea>
+            <button id="executeBtn" class="btn-run">⚡ Ejecutar programa simulado</button>
+        </div>
+        <div class="output-panel">
+            <div class="code-header">📟 SALIDA DEL PROGRAMA + ANÁLISIS POO</div>
+            <div class="console-out" id="consoleOutput">
+                <p>✨ Selecciona un nivel y haz clic en "Ejecutar".<br> Cada programa ilustra conceptos clave de POO.</p>
+            </div>
+            <div id="levelExplanation" class="explicacion-level">
+                💡 <strong>Explicación del nivel actual:</strong> Aprenderás los conceptos esenciales.
+            </div>
+        </div>
+    </div>
+
+    <!-- mini quizz rápido integrado -->
+    <div class="card-ejercicio">
+        <div style="display: flex; justify-content: space-between;">
+            <h3>📌 Mini test de conceptos (interactivo)</h3>
+            <span class="tag">Refuerza lo aprendido</span>
+        </div>
+        <div id="quizContainer">
+            <div class="quiz-question"><strong>1️⃣ ¿Qué es un objeto en POO?</strong></div>
+            <div class="quiz-options" data-qid="1">
+                <div class="quiz-option" data-val="a">Una función especial</div>
+                <div class="quiz-option" data-val="b">Una instancia concreta de una clase</div>
+                <div class="quiz-option" data-val="c">Un tipo de dato primitivo</div>
+            </div>
+            <div id="fb1" class="feedback"></div>
+
+            <div class="quiz-question"><strong>2️⃣ ¿Qué palabra reservada permite el polimorfismo dinámico en C++?</strong></div>
+            <div class="quiz-options" data-qid="2">
+                <div class="quiz-option" data-val="a">static</div>
+                <div class="quiz-option" data-val="b">virtual</div>
+                <div class="quiz-option" data-val="c">const</div>
+            </div>
+            <div id="fb2" class="feedback"></div>
+
+            <div class="quiz-question"><strong>3️⃣ La herencia representa la relación:</strong></div>
+            <div class="quiz-options" data-qid="3">
+                <div class="quiz-option" data-val="a">"tiene un"</div>
+                <div class="quiz-option" data-val="b">"es un"</div>
+                <div class="quiz-option" data-val="c">"usa un"</div>
+            </div>
+            <div id="fb3" class="feedback"></div>
+        </div>
+        <button id="resetQuiz" style="background:#334155; margin-top: 0.5rem;">⟳ Reiniciar respuestas</button>
+    </div>
+    <footer>🎯 Simulador educativo | Cada nivel contiene código real de C++. Modifica y ejecuta para experimentar. Los conceptos cubren desde básico hasta intermedio.</footer>
+</div>
+
+<script>
+    // ---- NIVELES EDUCATIVOS (CÓDIGOS DEMO + EXPLICACIONES) ----
+    const levelsData = {
+        basico1: {
+            title: "📘 Nivel 1: Clase y Objeto",
+            code: `#include <iostream>
+#include <string>
+using namespace std;
+
+// Definición de una clase sencilla
+class Perro {
+public:
+    string nombre;
+    int edad;
+    
+    void ladrar() {
+        cout << nombre << " dice: ¡Guau guau!" << endl;
+    }
+};
+
+int main() {
+    // Creación de un objeto (instancia)
+    Perro miPerro;
+    miPerro.nombre = "Rex";
+    miPerro.edad = 3;
+    
+    cout << "Mi perro se llama " << miPerro.nombre << " y tiene " << miPerro.edad << " años." << endl;
+    miPerro.ladrar();
+    
+    // También podemos crear objetos dinámicos
+    Perro* otroPerro = new Perro();
+    otroPerro->nombre = "Luna";
+    otroPerro->ladrar();
+    delete otroPerro;
+    
+    return 0;
+}`,
+            explanation: "✅ **Clase**: molde/plantilla. **Objeto**: instancia concreta. En este programa creamos la clase Perro y dos objetos (Rex y Luna). Observa el uso del operador punto (.) y flecha (->)."
+        },
+        basico2: {
+            title: "🔒 Nivel 2: Encapsulamiento",
+            code: `#include <iostream>
+#include <string>
+using namespace std;
+
+class CuentaBancaria {
+private:
+    double saldo;      // atributo privado (encapsulado)
+    string titular;
+public:
+    // Constructor
+    CuentaBancaria(string t, double saldoInicial) : titular(t), saldo(saldoInicial) {}
+    
+    // Métodos públicos para acceder y modificar de forma controlada
+    void depositar(double cantidad) {
+        if(cantidad > 0) {
+            saldo += cantidad;
+            cout << "Depósito exitoso. +" << cantidad << endl;
+        } else {
+            cout << "Cantidad inválida" << endl;
+        }
+    }
+    
+    double obtenerSaldo() const {
+        return saldo;
+    }
+    
+    void mostrarInfo() const {
+        cout << "Titular: " << titular << " | Saldo: $" << saldo << endl;
+    }
+};
+
+int main() {
+    CuentaBancaria miCuenta("Ana López", 500);
+    miCuenta.mostrarInfo();
+    miCuenta.depositar(200);
+    cout << "Saldo actual: $" << miCuenta.obtenerSaldo() << endl;
+    // miCuenta.saldo = 10000;  // ERROR: private, no se puede acceder directamente
+    return 0;
+}`,
+            explanation: "🔒 **Encapsulamiento**: datos privados (private) y métodos públicos para acceder de forma segura. Aquí 'saldo' está protegido, y modificamos mediante 'depositar' y consultamos con 'obtenerSaldo'."
+        },
+        intermedio1: {
+            title: "🌿 Nivel 3: Herencia",
+            code: `#include <iostream>
+#include <string>
+using namespace std;
+
+// Clase base (Padre)
+class Vehiculo {
+protected:
+    string marca;
+    int velocidadMax;
+public:
+    Vehiculo(string m, int v) : marca(m), velocidadMax(v) {}
+    void mostrarInfo() {
+        cout << "Marca: " << marca << ", Vel. máxima: " << velocidadMax << " km/h" << endl;
+    }
+};
+
+// Clase derivada (Hija) - HERENCIA
+class Coche : public Vehiculo {
+private:
+    int numeroPuertas;
+public:
+    Coche(string m, int v, int puertas) : Vehiculo(m, v), numeroPuertas(puertas) {}
+    
+    void detalles() {
+        cout << "Coche deportivo: " << marca << ", Puertas: " << numeroPuertas << endl;
+    }
+};
+
+int main() {
+    Coche miCoche("Tesla", 250, 4);
+    miCoche.mostrarInfo();   // método heredado
+    miCoche.detalles();      // método propio
+    
+    // Relación "es-un": Coche es un Vehiculo
+    Vehiculo* ptr = &miCoche;
+    ptr->mostrarInfo();
+    return 0;
+}`,
+            explanation: "🌿 **Herencia**: la clase Coche hereda atributos y métodos de Vehiculo. Se reutiliza código y se extiende funcionalidad. Relación 'es-un'."
+        },
+        intermedio2: {
+            title: "🌀 Nivel 4: Polimorfismo (virtual)",
+            code: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Animal {
+protected:
+    string nombre;
+public:
+    Animal(string n) : nombre(n) {}
+    virtual void hacerSonido() const {   // método virtual
+        cout << nombre << " hace un sonido genérico." << endl;
+    }
+    virtual ~Animal() {}
+};
+
+class Perro : public Animal {
+public:
+    Perro(string n) : Animal(n) {}
+    void hacerSonido() const override {
+        cout << "🐕 " << nombre << " ladra: ¡Guau!" << endl;
+    }
+};
+
+class Gato : public Animal {
+public:
+    Gato(string n) : Animal(n) {}
+    void hacerSonido() const override {
+        cout << "🐈 " << nombre << " maúlla: Miau" << endl;
+    }
+};
+
+int main() {
+    // POLIMORFISMO: puntero de tipo base apunta a objetos derivados
+    Animal* animales[2];
+    animales[0] = new Perro("Rex");
+    animales[1] = new Gato("Misi");
+    
+    for(int i=0; i<2; i++) {
+        animales[i]->hacerSonido();   // comportamiento específico según el objeto real
+        delete animales[i];
+    }
+    return 0;
+}`,
+            explanation: "🌀 **Polimorfismo**: una interfaz común (Animal) con comportamientos específicos. Gracias a 'virtual' se ejecuta el método de la clase real (Perro o Gato)."
+        },
+        avanzado1: {
+            title: "🎭 Nivel 5: Abstracción (clase abstracta)",
+            code: `#include <iostream>
+#include <string>
+using namespace std;
+
+// CLASE ABSTRACTA (no se puede instanciar)
+class Figura {
+public:
+    virtual double area() const = 0;   // método virtual puro => abstracción
+    virtual void dibujar() const = 0;
+    virtual ~Figura() {}
+};
+
+class Circulo : public Figura {
+private:
+    double radio;
+public:
+    Circulo(double r) : radio(r) {}
+    double area() const override {
+        return 3.1416 * radio * radio;
+    }
+    void dibujar() const override {
+        cout << "Dibujando un círculo de radio " << radio << endl;
+    }
+};
+
+class Rectangulo : public Figura {
+    double ancho, alto;
+public:
+    Rectangulo(double a, double b) : ancho(a), alto(b) {}
+    double area() const override {
+        return ancho * alto;
+    }
+    void dibujar() const override {
+        cout << "Dibujando rectángulo " << ancho << "x" << alto << endl;
+    }
+};
+
+int main() {
+    // Figura f;   // ERROR: no se puede instanciar clase abstracta
+    Figura* formas[2];
+    formas[0] = new Circulo(5);
+    formas[1] = new Rectangulo(4, 6);
+    
+    for(int i=0; i<2; i++) {
+        cout << "Área: " << formas[i]->area() << " | ";
+        formas[i]->dibujar();
+        delete formas[i];
+    }
+    return 0;
+}`,
+            explanation: "🎭 **Abstracción**: ocultar detalles de implementación y definir contratos mediante métodos virtuales puros (=0). Las clases abstractas no se instancian, sirven como interfaz."
+        }
+    };
+
+    // Elementos del DOM
+    const levelBtns = document.querySelectorAll('.level-btn');
+    const codeEditor = document.getElementById('codeEditor');
+    const executeBtn = document.getElementById('executeBtn');
+    const consoleOutput = document.getElementById('consoleOutput');
+    const levelExplanation = document.getElementById('levelExplanation');
+    const resetLevelBtn = document.getElementById('resetLevelBtn');
+    let currentLevel = "basico1";
+
+    // Función para cargar nivel
+    function loadLevel(levelId) {
+        currentLevel = levelId;
+        const data = levelsData[levelId];
+        if(data) {
+            codeEditor.value = data.code;
+            levelExplanation.innerHTML = `💡 <strong>${data.title}</strong><br>${data.explanation}`;
+        }
+        // Resaltar botón activo
+        levelBtns.forEach(btn => {
+            if(btn.getAttribute('data-level') === levelId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        // Ejecutar automáticamente para mostrar salida de ejemplo
+        runSimulation();
+    }
+
+    // Simulador de ejecución C++ (educativo, analiza código y genera salida realista)
+    function runSimulation() {
+        const code = codeEditor.value;
+        const outputLines = [];
+        outputLines.push("⚡ === SIMULACIÓN DE PROGRAMA C++ (POO) ===");
+        outputLines.push("✅ Compilación exitosa - Ejecutando...\n");
+        
+        // Detectar qué nivel o características
+        const lowerCode = code.toLowerCase();
+        let simulatedOutput = "";
+        
+        // Simulación inteligente según patrones didácticos
+        if (code.includes("Perro") && code.includes("ladrar") && code.includes("Rex")) {
+            simulatedOutput += "Mi perro se llama Rex y tiene 3 años.\nRex dice: ¡Guau guau!\nLuna dice: ¡Guau guau!\n";
+        } 
+        else if (code.includes("CuentaBancaria") && code.includes("depositar")) {
+            simulatedOutput += "Titular: Ana López | Saldo: $500\nDepósito exitoso. +200\nSaldo actual: $700\n";
+        }
+        else if (code.includes("Vehiculo") && code.includes("Coche") && code.includes("Tesla")) {
+            simulatedOutput += "Marca: Tesla, Vel. máxima: 250 km/h\nCoche deportivo: Tesla, Puertas: 4\nMarca: Tesla, Vel. máxima: 250 km/h\n";
+        }
+        else if (code.includes("Animal") && code.includes("Perro") && code.includes("Gato") && code.includes("virtual")) {
+            simulatedOutput += "🐕 Rex ladra: ¡Guau!\n🐈 Misi maúlla: Miau\n";
+        }
+        else if (code.includes("Figura") && code.includes("Circulo") && code.includes("area")) {
+            simulatedOutput += "Área: 78.54 | Dibujando un círculo de radio 5\nÁrea: 24 | Dibujando rectángulo 4x6\n";
+        }
+        else {
+            // Intento de detectar prints con cout
+            const coutMatches = [...code.matchAll(/cout\s*<<\s*["']([^"']+)["']/g)];
+            if(coutMatches.length > 0) {
+                simulatedOutput = coutMatches.map(m => m[1]).join('\n') + '\n';
+            } else {
+                simulatedOutput = "✨ Programa ejecutado correctamente (salida personalizada). Revisa la lógica de tus clases.\n";
+            }
+        }
+        
+        outputLines.push(simulatedOutput);
+        
+        // ANALISIS DE TÉRMINOS POO DETECTADOS
+        outputLines.push("\n📚 **ANÁLISIS DE CONCEPTOS POO EN TU CÓDIGO:**");
+        if (code.includes("class ")) outputLines.push("✅ Clase definida: estructura principal.");
+        if (code.includes("private:")) outputLines.push("✅ Encapsulamiento: uso de private (ocultamiento de datos).");
+        if (code.includes("public:")) outputLines.push("✅ Interfaz pública: métodos accesibles.");
+        if (code.includes(": public")) outputLines.push("✅ Herencia detectada (clase derivada).");
+        if (code.includes("virtual") && !code.includes("=0")) outputLines.push("✅ Polimorfismo potencial: funciones virtuales.");
+        if (code.includes("=0")) outputLines.push("✅ Abstracción: método virtual puro (clase abstracta).");
+        if (code.includes("override")) outputLines.push("✅ Sobrescritura de métodos (override).");
+        if (code.includes("~") && code.includes("delete")) outputLines.push("✅ Buen uso de destructor y liberación de memoria.");
+        if (!code.includes("private:") && !code.includes("protected:")) outputLines.push("💡 Sugerencia: encapsula atributos para mayor seguridad.");
+        
+        consoleOutput.innerHTML = outputLines.map(line => `<p>${escapeHtml(line)}</p>`).join('');
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // Eventos
+    levelBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const level = btn.getAttribute('data-level');
+            if(level) loadLevel(level);
+        });
+    });
+    
+    executeBtn.addEventListener('click', runSimulation);
+    resetLevelBtn.addEventListener('click', () => {
+        loadLevel(currentLevel);
+    });
+    
+    // Cargar nivel por defecto
+    loadLevel('basico1');
+    
+    // ---- LÓGICA DEL MINI QUIZ (interactivo adicional) ----
+    const quizAnswers = {
+        1: 'b',
+        2: 'b',
+        3: 'b'
+    };
+    
+    function setQuizFeedback(questionId, selectedVal) {
+        const isCorrect = (quizAnswers[questionId] === selectedVal);
+        const fbDiv = document.getElementById(`fb${questionId}`);
+        if (isCorrect) {
+            fbDiv.innerHTML = '✅ ¡Correcto! Muy bien.';
+            fbDiv.className = 'feedback correct';
+        } else {
+            let msg = '';
+            if(questionId === 1) msg = '❌ Un objeto es una instancia concreta de una clase.';
+            else if(questionId === 2) msg = '❌ La palabra "virtual" permite el polimorfismo dinámico.';
+            else msg = '❌ Herencia es relación "es-un".';
+            fbDiv.innerHTML = msg;
+            fbDiv.className = 'feedback wrong';
+        }
+    }
+    
+    const allQuizOpts = document.querySelectorAll('.quiz-option');
+    allQuizOpts.forEach(opt => {
+        opt.addEventListener('click', (e) => {
+            const parentDiv = opt.closest('.quiz-options');
+            const qidAttr = parentDiv.getAttribute('data-qid');
+            if(qidAttr) {
+                const qId = parseInt(qidAttr);
+                const selected = opt.getAttribute('data-val');
+                setQuizFeedback(qId, selected);
+                // efecto visual
+                const siblings = parentDiv.querySelectorAll('.quiz-option');
+                siblings.forEach(s => s.style.opacity = '0.6');
+                opt.style.opacity = '1';
+                opt.style.fontWeight = 'bold';
+            }
+        });
+    });
+    
+    const resetQuizBtn = document.getElementById('resetQuiz');
+    resetQuizBtn.addEventListener('click', () => {
+        for(let i=1; i<=3; i++) {
+            const fb = document.getElementById(`fb${i}`);
+            if(fb) {
+                fb.innerHTML = '';
+                fb.className = 'feedback';
+            }
+        }
+        const optionsAll = document.querySelectorAll('.quiz-option');
+        optionsAll.forEach(opt => {
+            opt.style.opacity = '1';
+            opt.style.fontWeight = 'normal';
+        });
+    });
+    
+    // resaltar dinámicamente: cuando se ejecuta código, se actualiza explicación si el usuario modifica manual
+    codeEditor.addEventListener('input', () => {
+        // opcional: no hace falta, pero mantenemos coherencia
+    });
+</script>
+</body>
+</html>
